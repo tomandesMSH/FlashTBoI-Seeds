@@ -132,6 +132,7 @@ _root.createEmptyMovieClip("sdtLayer",1048504);
 _root.sdtLayer.step = 0;
 _root.sdtLayer.run = _root.sdtPart;
 _root.sdtLayer.n = 0;
+_root.sdtLayer.passed = {};
 _root.sdtLayer.next = function(step)
 {
    this.step = step;
@@ -176,6 +177,11 @@ _root.sdtLayer.onEnterFrame = function()
       {
          g._visible = _root.hud._visible = false;
       }
+   }
+   if(ready && this.step == 4 && _root.lev != this.room)
+   {
+      // the player went through an open door: that room can't be compared any more
+      this.passed[this.chaps + "/" + _root.lev] = true;
    }
    switch(this.step)
    {
@@ -255,7 +261,11 @@ _root.sdtLayer.onEnterFrame = function()
       case 3:
          if(ready && _root.lev == this.room && g.fra >= 12 && this.n > 3)
          {
-            sdtLog("ROOM " + this.chaps + " " + this.room + " " + sdtThings(g,false));
+            this.seen = !this.passed[this.chaps + "/" + this.room];
+            if(this.seen)
+            {
+               sdtLog("ROOM " + this.chaps + " " + this.room + " " + sdtThings(g,false));
+            }
             this.wait = 10 + random(30);
             this.last = 0;
             this.next(4);
@@ -274,10 +284,11 @@ _root.sdtLayer.onEnterFrame = function()
                this.last = this.n;
             }
          }
-         if(this.n > Math.max(this.wait,this.last) + 50 || this.n > 600)
+         // some enemies die slowly: wait longer if there was no reward yet
+         if(this.n > Math.max(this.wait,this.last) + (this.last == 0 || _root.sdtTrace.indexOf(":114(") >= 0 ? 50 : 120) || this.n > 600)
          {
             // the fight may have ended in the next room, through an open door
-            if(_root.lev == this.room)
+            if(_root.lev == this.room && this.seen)
             {
                sdtLog("AFTER " + this.chaps + " " + this.room + " " + sdtThings(g,true));
             }
