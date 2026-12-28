@@ -1,7 +1,7 @@
 """Compare the runs of the scripted test (as2/seeds_debug.as): the same seed and character must give the same floors, items,
 bosses, enemies and drops whatever the order of the rooms was; another seed or character must not.
 
-Usage: python compare.py [LOG.txt]     reads tfm_sdtest0-4.sol of the Flash Player, or a saved log
+Usage: python compare.py [LOG.txt]     reads tfm_sdtest0-9.sol of the Flash Player, or a saved log
 """
 import glob
 import os
@@ -91,7 +91,7 @@ def main():
     if len(sys.argv) > 1:
         log = open(sys.argv[1], encoding="utf-8").read()
     else:
-        log = "\n".join(read_sol(newest(f"tfm_sdtest{i}"))["log"] for i in range(5) if newest(f"tfm_sdtest{i}"))
+        log = "\n".join(read_sol(newest(f"tfm_sdtest{i}"))["log"] for i in range(10) if newest(f"tfm_sdtest{i}"))
     for line in log.split("\n"):
         if line.startswith(("DONE", "STUCK")):
             print(line)
@@ -115,7 +115,7 @@ def main():
     for a in firsts[1:]:
         equal = sum(a["facts"].get(k) == v for k, v in firsts[0]["facts"].items())
         print(f"another seed or character ({a['head'].split(' t=')[0]}): {equal} of {len(firsts[0]['facts'])} facts are equal by chance")
-    done = log.count("DONE") == 5
+    done = log.count("DONE") == log.count("RUN ") > 0
     print("OK" if done and not bad else f"FAILED: {bad} differences" + ("" if done else ", the test didn't finish"))
     sys.exit(0 if done and not bad else 1)
 

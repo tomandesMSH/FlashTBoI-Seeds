@@ -1,18 +1,36 @@
 // ---------------- Seeds: TEST-ONLY script (built only with build.py --debug) ----------------
 // Plays the same seed several times by itself: every room of the first floors, in another order each time, killing
-// everything after another time. What it finds goes to the SharedObjects "tfm_sdtest0" - "tfm_sdtest4"; tools/test/compare.py compares the
+// everything after another time. What it finds goes to the SharedObjects "tfm_sdtest0" - "tfm_sdtest9"; tools/test/compare.py compares the
 // runs. It changes the save (so): tools/test/run.ps1 backs it up and puts it back.
 // One player plays one run: run.ps1 starts a copy of the SWF for each, whose name ends with
-// the number of floors to play (one digit) and the number of the run.
+// three digits: the first floor whose rooms are visited, the last one, and the number of the run.
 _root.sdtPart = _root._url.charCodeAt(_root._url.length - 5) - 48;
+// 5: only goes to the menu, 6: only starts a run (for screenshots and for trying the keys)
+_root.sdtShow = _root.sdtPart == 5 || _root.sdtPart == 6;
 _root.sdtSo = SharedObject.getLocal("tfm_sdtest" + _root.sdtPart,"/");
 _root.sdtSo.clear();
 _root.sdtSo.data.log = "";
 _root.sdtFloors = _root._url.charCodeAt(_root._url.length - 6) - 48;
-_root.sdtRuns = [["SDTESTAA",0,"up"],["SDTESTAA",0,"down"],["SDTESTAA",0,"mixed"],["SDTESTBB",0,"up"],["SDTESTAA",1,"up"]];
+_root.sdtFrom = _root._url.charCodeAt(_root._url.length - 7) - 48;
+// seed, character, order, everything unlocked, hard mode
+_root.sdtRuns = [["SDTESTAA",0,"up",false,false],["SDTESTAA",0,"down",false,false],["SDTESTAA",0,"mixed",false,false],["SDTESTBB",0,"up",true,false],["SDTESTAA",1,"up",true,false]];
+_root.sdtRuns[7] = ["SDTESTHH",5,"up",true,true];
+_root.sdtRuns[8] = ["SDTESTHH",5,"down",true,true];
+_root.sdtRuns[9] = ["SDTESTHH",5,"mixed",true,true];
+// Flash sees keys that are pressed in other windows too: somebody's Space would use the D6
+if(!_root.sdtShow)
+{
+   Key.isDown = function()
+   {
+      return false;
+   };
+}
 _root.so.data.full = false;
 _root.eidApplyDisplay();
-_quality = "LOW";
+if(!_root.sdtShow)
+{
+   _quality = "LOW";
+}
 
 _global.sdtLog = function(s)
 {
@@ -20,10 +38,10 @@ _global.sdtLog = function(s)
 };
 
 // a valid code from 6 fixed characters
-_global.sdtCode = function(s)
+_global.sdtCode = function(s, all)
 {
    var h = sdMix(sdMix(5,s.charCodeAt(6)),s.charCodeAt(7));
-   return sdEncode(h >>> 16,h & 65535,true);
+   return sdEncode(h >>> 16,h & 65535,all);
 };
 
 // drops: only what lies there, not the enemies (some split or call others)
@@ -117,6 +135,22 @@ _root.sdtLayer.onEnterFrame = function()
    var ready = at == 2 && g.player != undefined && g.onEnterFrame != undefined;
    var cfg = _root.sdtRuns[this.run];
    this.n++;
+   if(_root.sdtShow)
+   {
+      if(this.step == 0 && at >= 6 && at <= 8)
+      {
+         _root.gotoAndStop("menu");
+      }
+      if(this.step == 0 && at == 5 && _root.sdtPart == 6 && this.n > 60)
+      {
+         sdS.entered = sdtCode("SDTESTAA",false);
+         _root.men.men.cha.skiner = _root.skiner = 0;
+         _root.chala = undefined;
+         _root.darky(150);
+         this.step = 1;
+      }
+      return undefined;
+   }
    _quality = "LOW";
    if(ready)
    {
@@ -137,8 +171,10 @@ _root.sdtLayer.onEnterFrame = function()
          }
          if(at == 5 && this.n > 60)
          {
-            sdS.entered = sdtCode(cfg[0]);
-            _root.men.men.cha.skiner = cfg[1];
+            sdS.entered = sdtCode(cfg[0],cfg[3]);
+            _root.hardmode = cfg[4];
+            // the character screen has its own numbers: Eve is 4 there
+            _root.men.men.cha.skiner = cfg[1] == 5 ? 4 : cfg[1];
             _root.skiner = cfg[1];
             _root.chala = undefined;
             _root.darky(150);
@@ -151,7 +187,7 @@ _root.sdtLayer.onEnterFrame = function()
          {
             if(this.chaps == undefined)
             {
-               sdtLog("RUN " + this.run + " " + cfg[2] + " " + sdS.code + " character " + cfg[1] + " t=" + getTimer());
+               sdtLog("RUN " + this.run + " " + cfg[2] + " " + sdS.code + " character " + _root.skiner + (_root.hardmode ? " hard" : "") + " unlocks " + _root.tfmSeed.unlocks + " t=" + getTimer());
                var plan = [];
                for(var k in sdS.plan)
                {
@@ -161,6 +197,7 @@ _root.sdtLayer.onEnterFrame = function()
                sdtLog("PLAN " + plan.join(" "));
                sdtLog("PILLS " + sdS.pills.join(",") + " " + _root.picers.join(","));
             }
+            sdtLog("SPEED calls so far " + _root.sdtCalls);
             this.chaps = _root.chaps;
             var map = [];
             var e = 0;
@@ -173,7 +210,8 @@ _root.sdtLayer.onEnterFrame = function()
                e++;
             }
             sdtLog("FLOOR " + this.chaps + " big " + _root.big + " double " + _root.double + " dark " + _root.darks + " alt " + _root.altchap + " boss " + _root.bosss + "/" + _root.altboss + "@" + _root.bossl + " second " + _root.bosss2 + "@" + _root.bossl2 + " treasure " + _root.boner + " " + _root.boner2 + " shop " + _root.shopl + " secret " + _root.hide + " " + _root.hide2 + " rooms " + map.join(" "));
-            this.rooms = sdtRooms(cfg[2]);
+            this.rooms = this.floors + 1 < _root.sdtFrom || this.floors == undefined && _root.sdtFrom > 1 ? [] : sdtRooms(cfg[2]);
+            _root.sdtTrace = "";
             this.next(2);
          }
          break;
@@ -223,7 +261,13 @@ _root.sdtLayer.onEnterFrame = function()
          }
          if(this.n > Math.max(this.wait,this.last) + 50 || this.n > 600)
          {
-            sdtLog("AFTER " + this.chaps + " " + this.room + " " + sdtThings(g,true));
+            // the fight may have ended in the next room, through an open door
+            if(_root.lev == this.room)
+            {
+               sdtLog("AFTER " + this.chaps + " " + this.room + " " + sdtThings(g,true));
+            }
+            sdtLog("CALLS " + this.chaps + " " + this.room + _root.sdtTrace);
+            _root.sdtTrace = "";
             this.next(2);
          }
          break;
@@ -241,3 +285,32 @@ _root.sdtLayer.onEnterFrame = function()
       _root.sdtSo.flush();
    }
 };
+
+// How much time the mod takes. 20000 random numbers are more than the generator needs for a floor.
+_root.sdtCalls = 0;
+_global.sdtOriginal = tfmRandom;
+_global.tfmRandom = function(site, n)
+{
+   _root.sdtCalls++;
+   var r = sdtOriginal(site,n);
+   var k = sdKind[site];
+   // what was drawn after the room was built, and in which frame
+   if(_root.a.fra >= 10 && k != sdKinds.floor && k != sdKinds.pools && k != sdKinds.load && k != sdKinds.eternal)
+   {
+      _root.sdtTrace += " " + _root.a.fra + ":" + site + "(" + n + ")=" + r;
+   }
+   return r;
+};
+_global.sdtSpeed = function()
+{
+   var s = sdStream(77);
+   var t = getTimer();
+   var i = 0;
+   while(i < 20000)
+   {
+      sdNext(s,i % 300);
+      i++;
+   }
+   sdtLog("SPEED 20000 numbers in " + (getTimer() - t) + " ms, calls so far " + _root.sdtCalls);
+};
+sdtSpeed();
