@@ -34,7 +34,7 @@ _global.sdBox = function(clip, x, y, w, h, fill, alpha, line)
 
 // ------------------------------------------------------------------ the panel
 
-_global.sdRowY = [92,150,186,222,258];
+_global.sdRowY = [92,144,176,208,240];
 
 _global.sdOpen = function()
 {
@@ -192,6 +192,8 @@ _global.sdMakeUi = function()
    _root.createEmptyMovieClip("sdLayer",1048506);
    var L = _root.sdLayer;
    // the seed at the bottom of the screen
+   // the game draws 640 x 480 and makes _root bigger to fit its window; the layer has 800 x 600
+   L._xscale = L._yscale = 80;
    L.createEmptyMovieClip("tag",1);
    sdBox(L.tag,0,0,300,24,0,70);
    L.tag._x = 250;
@@ -221,9 +223,7 @@ _global.sdMakeUi = function()
    f.maxChars = 24;
    f.onChanged = function(t)
    {
-      var c = sdClean(t.text).substr(0,8);
-      t.text = c.length > 4 ? sdPretty(c) : c;
-      Selection.setSelection(t.text.length,t.text.length);
+      _root.sdLayer.typed = true;
       _root.sdLayer.panel.note.text = "";
    };
    var i = 1;
@@ -285,6 +285,21 @@ _global.sdFrame = function()
          men.fire = 18;
       }
    }
+   if(this.typed)
+   {
+      // not in onChanged: the player isn't done with the key there, and Backspace would delete more
+      this.typed = false;
+      var f = this.panel.field;
+      var c = sdClean(f.text).substr(0,8);
+      c = c.length > 4 ? sdPretty(c) : c;
+      if(f.text != c)
+      {
+         f.text = c;
+         Selection.setSelection(c.length,c.length);
+      }
+   }
+   // in the menu on the right, "Options" is in the middle
+   this.tag._x = at == 5 ? 490 : 250;
    var text = "";
    if(at == 5 && !this.isOpen)
    {
