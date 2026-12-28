@@ -67,8 +67,9 @@ python flash/tools/build.py --debug      # -> isaac_seeds_debug.swf (scripted te
 python flash/tools/package.py            # -> Seeds_<version>.zip
 python flash/tools/build_exe.py          # -> exe/Seeds_Patcher.exe (pip install pyinstaller)
 python flash/tools/test/test_patch.py    # tests of the bytecode changes, without the game
-powershell -File flash/tools/test/run.ps1               # two floors, about a minute
-powershell -File flash/tools/test/run.ps1 -Floors 8 -Seconds 420
+powershell -File flash/tools/test/run.ps1               # two floors, about two minutes
+powershell -Command "& flash/tools/test/run.ps1 -Ranges 34,56,78 -Parts 0,1,2"   # later floors, one seed in three orders
+powershell -Command "& flash/tools/test/run.ps1 -Parts 7,8,9"                    # Eve in hard mode
 ```
 
 Release: bump `VERSION`, run `build.py`, `package.py` and `build_exe.py`, commit the refreshed payload, then attach the exe

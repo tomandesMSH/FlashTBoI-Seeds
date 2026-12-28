@@ -1,7 +1,7 @@
 """Compare the runs of the scripted test (as2/seeds_debug.as): the same seed and character must give the same floors, items,
 bosses, enemies and drops whatever the order of the rooms was; another seed or character must not.
 
-Usage: python compare.py [LOG.txt]     reads tfm_sdtest0-9.sol of the Flash Player, or a saved log
+Usage: python compare.py [LOG.txt]     reads tfm_sdtest*.sol of the Flash Player, or a saved log
 """
 import glob
 import os
@@ -65,9 +65,8 @@ def read_sol(path):
     return out
 
 
-def newest(name):
-    paths = glob.glob(os.path.join(os.environ["APPDATA"], "Macromedia", "Flash Player", "#SharedObjects", "*", "localhost", name + ".sol"))
-    return max(paths, key=os.path.getmtime) if paths else None
+def logs():
+    return sorted(glob.glob(os.path.join(os.environ["APPDATA"], "Macromedia", "Flash Player", "#SharedObjects", "*", "localhost", "tfm_sdtest*.sol")))
 
 
 def parse(log):
@@ -75,7 +74,11 @@ def parse(log):
     for line in log.split("\n"):
         key, _, rest = line.partition(" ")
         if key == "RUN":
-            runs.append({"head": rest, "facts": {}})
+            # ranges of floors played by different players belong to one run
+            same = [r for r in runs if r["head"].split(" t=")[0] == rest.split(" t=")[0]]
+            if same:
+                runs.remove(same[0])
+            runs.append(same[0] if same else {"head": rest, "facts": {}})
         elif key in ("PLAN", "PILLS"):
             runs[-1]["facts"][key] = rest
         elif key == "FLOOR":
@@ -91,7 +94,7 @@ def main():
     if len(sys.argv) > 1:
         log = open(sys.argv[1], encoding="utf-8").read()
     else:
-        log = "\n".join(read_sol(newest(f"tfm_sdtest{i}"))["log"] for i in range(10) if newest(f"tfm_sdtest{i}"))
+        log = "\n".join(read_sol(path)["log"] for path in logs())
     for line in log.split("\n"):
         if line.startswith(("DONE", "STUCK")):
             print(line)

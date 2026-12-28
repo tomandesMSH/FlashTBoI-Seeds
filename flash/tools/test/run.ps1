@@ -1,7 +1,9 @@
-param([string]$Swf, [int]$Seconds = 75, [int]$From = 1, [int]$Floors = 2, [string]$Shots, [int[]]$Parts = (0, 1, 2, 3, 4))
+param([string]$Swf, [int]$Seconds = 75, [string[]]$Ranges = "12", [string]$Shots, [int[]]$Parts = (0, 1, 2, 3, 4))
 # Start a debug build in the projector (not through the launcher, which would send achievements), once for every run of the
 # scripted test and all at the same time, wait until they are done, close them and compare the runs. The save (so.sol) is
-# put back afterwards. -Parts needs: powershell -Command "& .\run.ps1 -Parts 0,1" (Start-Process doesn't work here: the projector then opens without the movie.)
+# put back afterwards. -Ranges 12,34 plays
+# floors 1 - 2 and 3 - 4 (in separate players; the floors before are only generated), -Parts the runs of seeds_debug.as.
+# Lists need: powershell -Command "& .\run.ps1 -Parts 0,1" (Start-Process doesn't work here: the projector then opens without the movie.)
 $work = if ($env:SEEDS_WORK) { $env:SEEDS_WORK } elseif ($env:EID_FLASH_WORK) { $env:EID_FLASH_WORK } else { "$env:USERPROFILE\flash-isaac-decomp" }
 if (-not $Swf) { $Swf = "$work\build\seeds\isaac_seeds_debug.swf" }
 if (Get-Process flashplayer_32_sa -ErrorAction SilentlyContinue) { throw "a Flash Player is already running" }
@@ -9,12 +11,12 @@ $so = Get-ChildItem "$env:APPDATA\Macromedia\Flash Player\#SharedObjects\*\local
 $dir = $so.DirectoryName
 $keep = Join-Path $env:TEMP "seeds-test-so.sol"
 Copy-Item $so.FullName $keep -Force
-Remove-Item "$dir\tfm_sdtest?.sol"
+Remove-Item "$dir\tfm_sdtest*.sol"
 $players = @()
 Add-Type -Name Win -Namespace Seeds -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);'
-foreach ($n in $Parts) {
+foreach ($n in ($Ranges | ForEach-Object { $r = $_; $Parts | ForEach-Object { "$r$_" } })) {
   $log = "$dir\tfm_sdtest$n.sol"
-  $copy = "$work\build\seeds\test$From$Floors$n.swf"
+  $copy = "$work\build\seeds\test$n.swf"
   Copy-Item $Swf $copy -Force
   $i = New-Object Diagnostics.ProcessStartInfo "$work\tools\flashplayer_32_sa.exe", "`"$copy`""
   $i.UseShellExecute = $false
@@ -40,7 +42,7 @@ foreach ($x in $players) {
 }
 foreach ($x in $players) {
   if (-not $x.Process.WaitForExit(5000)) { $x.Process.Kill(); $x.Process.WaitForExit() }
-  Remove-Item "$work\build\seeds\test$From$Floors$($x.Part).swf"
+  Remove-Item "$work\build\seeds\test$($x.Part).swf"
 }
 Copy-Item $keep $so.FullName -Force
 python "$PSScriptRoot\compare.py"
