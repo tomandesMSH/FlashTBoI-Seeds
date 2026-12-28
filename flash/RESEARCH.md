@@ -118,3 +118,19 @@ who does fairly well.
 `tools/test/run.ps1` plays a seed in the real game three times, with the rooms in ascending, descending and random order,
 and once each with another seed and another character. `compare.py` compares the plan of the items, the map, bosses,
 curses, enemies, pedestals, shops and what is left in each room after the fight.
+
+Results for 0.1.0, the same seed in the three orders:
+
+| Floors | Character | Facts that are the same |
+|---|---|---|
+| 1 - 3 | Isaac | 73 of 73 and 73 of 73 |
+| 7 - 8 | Isaac | 88 of 88 and 88 of 88 |
+| 1 - 3 | Eve, hard mode, everything unlocked | 82 of 83 and 83 of 83 |
+
+The one difference: Isaac touched the drop of a miniboss and picked it up before the test looked. The numbers drawn for it
+were the same (the `CALLS` lines of the log have every number drawn after a room was built). Another seed or another
+character shares 0 - 2 of 73 facts, by chance.
+
+The test measures what happens in the game, so it can be wrong about the mod: rooms the player walks into through an open
+door and rewards of enemies that die slowly looked like differences until the test knew about them. On floors 4 - 6 the
+order of the rooms was compared as well.
