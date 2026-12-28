@@ -4,7 +4,6 @@ param([int]$ProcId, [string[]]$Keys, [int]$GapMs = 150)
 Add-Type -Name Msg -Namespace Seeds -MemberDefinition @"
 [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
 [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code, uint type);
-[DllImport("user32.dll")] public static extern short VkKeyScan(char c);
 "@
 $vk = @{ RETURN = 0x0D; ESCAPE = 0x1B; SPACE = 0x20; LEFT = 0x25; UP = 0x26; RIGHT = 0x27; DOWN = 0x28; BACK = 0x08; F4 = 0x73; P = 0x50; R = 0x52 }
 $h = (Get-Process -Id $ProcId).MainWindowHandle
@@ -16,6 +15,6 @@ function Send([int]$code) {
   Start-Sleep -Milliseconds $GapMs
 }
 foreach ($k in $Keys) {
-  if ($k -like "text:*") { foreach ($c in $k.Substring(5).ToCharArray()) { Send ([Seeds.Msg]::VkKeyScan($c) -band 0xFF) } }
+  if ($k -like "text:*") { foreach ($c in $k.Substring(5).ToCharArray()) { [Seeds.Msg]::PostMessage($h, 0x102, [IntPtr][int]$c, [IntPtr]1) | Out-Null; Start-Sleep -Milliseconds 80 } }
   else { Send $vk[$k] }
 }

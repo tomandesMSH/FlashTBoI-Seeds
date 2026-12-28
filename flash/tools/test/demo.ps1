@@ -10,7 +10,17 @@ $copy = "$work\build\seeds\demo11$Part.swf"
 Copy-Item $Swf $copy -Force
 $i = New-Object Diagnostics.ProcessStartInfo "$work\tools\flashplayer_32_sa.exe", "`"$copy`""
 $i.UseShellExecute = $false
+Add-Type -Name Win -Namespace Seeds -MemberDefinition @"
+[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, uint flags);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+"@
+$front = [Seeds.Win]::GetForegroundWindow()
 $p = [Diagnostics.Process]::Start($i)
+# behind the other windows, so it doesn't take the keys of whoever is using the computer
+for ($t = 0; $t -lt 50 -and $p.MainWindowHandle -eq 0; $t++) { Start-Sleep -Milliseconds 100; $p.Refresh() }
+[Seeds.Win]::SetWindowPos($p.MainWindowHandle, [IntPtr]1, 0, 0, 0, 0, 0x13) | Out-Null
+[Seeds.Win]::SetForegroundWindow($front) | Out-Null
 Start-Sleep $Wait
 $n = 0
 foreach ($k in $Keys) {

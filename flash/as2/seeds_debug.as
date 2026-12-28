@@ -1,13 +1,13 @@
 // ---------------- Seeds: TEST-ONLY script (built only with build.py --debug) ----------------
 // Plays the same seed several times by itself: every room of the first floors, in another order each time, killing
-// everything after another time. What it finds goes to the SharedObjects "tfm_sdtest0" - "tfm_sdtest9"; tools/test/compare.py compares the
+// everything after another time. What it finds goes to the SharedObjects "tfm_sdtest<digits>"; tools/test/compare.py compares the
 // runs. It changes the save (so): tools/test/run.ps1 backs it up and puts it back.
 // One player plays one run: run.ps1 starts a copy of the SWF for each, whose name ends with
 // three digits: the first floor whose rooms are visited, the last one, and the number of the run.
 _root.sdtPart = _root._url.charCodeAt(_root._url.length - 5) - 48;
 // 5: only goes to the menu, 6: only starts a run (for screenshots and for trying the keys)
 _root.sdtShow = _root.sdtPart == 5 || _root.sdtPart == 6;
-_root.sdtSo = SharedObject.getLocal("tfm_sdtest" + _root.sdtPart,"/");
+_root.sdtSo = SharedObject.getLocal("tfm_sdtest" + _root._url.substr(-7,3),"/");
 _root.sdtSo.clear();
 _root.sdtSo.data.log = "";
 _root.sdtFloors = _root._url.charCodeAt(_root._url.length - 6) - 48;
@@ -17,14 +17,23 @@ _root.sdtRuns = [["SDTESTAA",0,"up",false,false],["SDTESTAA",0,"down",false,fals
 _root.sdtRuns[7] = ["SDTESTHH",5,"up",true,true];
 _root.sdtRuns[8] = ["SDTESTHH",5,"down",true,true];
 _root.sdtRuns[9] = ["SDTESTHH",5,"mixed",true,true];
-// Flash sees keys that are pressed in other windows too: somebody's Space would use the D6
-if(!_root.sdtShow)
+// Flash sees keys that are pressed in other windows too: somebody's Space would use the D6. Only keys sent to this
+// window count (tools/test/post.ps1).
+_root.sdtKeys = [];
+_root.sdtKeyboard = {};
+_root.sdtKeyboard.onKeyDown = function()
 {
-   Key.isDown = function()
-   {
-      return false;
-   };
-}
+   _root.sdtKeys[Key.getCode()] = true;
+};
+_root.sdtKeyboard.onKeyUp = function()
+{
+   _root.sdtKeys[Key.getCode()] = false;
+};
+Key.addListener(_root.sdtKeyboard);
+Key.sdIsDown = function(code)
+{
+   return _root.sdtKeys[code] == true;
+};
 _root.so.data.full = false;
 _root.eidApplyDisplay();
 if(!_root.sdtShow)
@@ -137,6 +146,12 @@ _root.sdtLayer.onEnterFrame = function()
    this.n++;
    if(_root.sdtShow)
    {
+      if(this.n % 60 == 0)
+      {
+         var L = _root.sdLayer;
+         _root.sdtSo.data.log = "UI " + L + " frame " + typeof L.onEnterFrame + " tag " + L.tag + " " + L.tag._visible + " label " + L.tag.label + " text " + L.text + " runs " + L.runs + "/" + sdS.runs + " open " + L.isOpen + " code " + sdS.code + " at " + at + " pos " + _root.men.men.pos + " panel " + L.panel._visible + " field " + L.panel.field.text + " note " + L.note;
+         _root.sdtSo.flush();
+      }
       if(this.step == 0 && at >= 6 && at <= 8)
       {
          _root.gotoAndStop("menu");
