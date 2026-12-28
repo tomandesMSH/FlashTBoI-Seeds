@@ -124,6 +124,7 @@ Results for 0.1.0, the same seed in the three orders:
 | Floors | Character | Facts that are the same |
 |---|---|---|
 | 1 - 3 | Isaac | 73 of 73 and 73 of 73 |
+| 4 - 5 | Isaac | 77 of 77 and 78 of 78 |
 | 7 - 8 | Isaac | 88 of 88 and 88 of 88 |
 | 1 - 3 | Eve, hard mode, everything unlocked | 82 of 83 and 83 of 83 |
 
@@ -132,5 +133,5 @@ were the same (the `CALLS` lines of the log have every number drawn after a room
 character shares 0 - 2 of 73 facts, by chance.
 
 The test measures what happens in the game, so it can be wrong about the mod: rooms the player walks into through an open
-door and rewards of enemies that die slowly looked like differences until the test knew about them. On floors 4 - 6 the
-order of the rooms was compared as well.
+door and rewards of enemies that die slowly looked like differences until the test knew about them. Floor 6 was only
+compared in part (40 of 40 and 38 of 38), it has the same generator as the others.
