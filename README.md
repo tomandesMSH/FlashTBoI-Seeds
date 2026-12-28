@@ -5,10 +5,14 @@ Adds seeds to the original Flash game
 Lamb/Eternal DLC). The same seed with the same character is the same run: floors, rooms, items, bosses, enemies, drops,
 pills. In which order you visit the rooms, or how fast you are, makes no difference.
 
-- **Your seed**: type or paste 8 characters, as in Rebirth (`N9AX FE80`)
+- **Your seed**: type or paste 8 characters, as in Rebirth (`N9AX FE3Z`)
 - **Random seeds**: every run has one, so you can play any run again or send it to a friend
 - **Daily run**: one seed a day for everybody (the date in UTC, no server)
 - The seed is shown when a run starts, on the pause screen and on the death screen
+
+![The seed panel in the main menu](screenshots/panel.png)
+
+![A run with its seed at the bottom](screenshots/run.png)
 
 ## Installation
 No game files are distributed. The patcher builds the modded game from your own copy:
@@ -36,7 +40,7 @@ restarting with `R` plays the same run again. With random seeds every restart is
 
 ### Unlocks
 What you have unlocked changes what can appear, so two players may not get the same run from the same seed. The seed is
-shown with three more characters for that, e.g. `N9AX FE80 (4KT)`: the same three characters mean the same unlocks for
+shown with three more characters for that, e.g. `N9AX FE3Z (ZJ8)`: the same three characters mean the same unlocks for
 the seed, and so the same run. With different ones the items both players have unlocked mostly stay in their places; the
 floors and bosses can differ.
 
